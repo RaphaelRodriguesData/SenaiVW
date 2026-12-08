@@ -17,7 +17,7 @@ const cache = new Map<string, Promise<GLTF>>()
 
 /** Versão offline (um único .html): os modelos vão embutidos no próprio arquivo, sem fetch. */
 async function readModel(url: string): Promise<string> {
-  if (import.meta.env.MODE === 'single' || import.meta.env.MODE === 'vr') {
+  if (import.meta.env.MODE === 'single' || import.meta.env.MODE === 'vr' || import.meta.env.MODE === 'vrexp') {
     const m = url.includes('arm')
       ? await import('../../public/models/arm.glb.txt?raw')
       : await import('../../public/models/parts.glb.txt?raw')

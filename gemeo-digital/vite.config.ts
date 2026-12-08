@@ -8,12 +8,15 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 // `npm run build:vr` (mode "vr") gera o arquivo único da versão para óculos VR Box (celular).
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: mode === 'single' || mode === 'vr' ? [react(), viteSingleFile()] : [react()],
+  plugins: mode === 'single' || mode === 'vr' || mode === 'vrexp' ? [react(), viteSingleFile()] : [react()],
   build: {
     chunkSizeWarningLimit: 8000,
     ...(mode === 'single' ? { outDir: 'dist-offline', assetsInlineLimit: 100_000_000, copyPublicDir: false } : {}),
     ...(mode === 'vr'
       ? { outDir: 'dist-vr', assetsInlineLimit: 100_000_000, copyPublicDir: false, rollupOptions: { input: 'vr.html' } }
+      : {}),
+    ...(mode === 'vrexp'
+      ? { outDir: 'dist-vr-exp', assetsInlineLimit: 100_000_000, copyPublicDir: false, rollupOptions: { input: 'vr-explodida.html' } }
       : {}),
   },
 }))

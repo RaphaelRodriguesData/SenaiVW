@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:offline": "tsc -b && vite build --mode single",
-    "build:vr": "tsc -b && vite build --mode vr",
+    "build:vr": "tsc -b && vite build --mode vr && vite build --mode vrexp",
     "lint": "oxlint",
     "preview": "vite preview",
     "test:sim": "tsx scripts/simtest.ts",

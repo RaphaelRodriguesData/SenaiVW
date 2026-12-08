@@ -47,6 +47,19 @@ const drag = { yaw: 0, pitch: -0.35 }
 /* ------------------------------------------------------------------ pontos de vista */
 
 interface View { key: string; label: string; pos: [number, number, number]; yaw: number }
+export type Variant = 'linha' | 'explodida'
+
+/** Ponto de vista de perto para cada peça na página da vista explodida. */
+function closeView(t: ExplodeTarget): View {
+  if (t === 'carro') { const [x, z] = BANCADA.postos.chassi.pos; return { key: 'carro', label: 'ID. Buzz', pos: [x / 1000, 0.3, z / 1000 + 0.42], yaw: 0 } }
+  if (t === 'central') return { key: 'central', label: 'Central', pos: [-0.3, 0.42, 0.25], yaw: 0 }
+  const [x, z] = robotConfig(t).pos
+  return { key: t, label: t, pos: [x / 1000 + 0.03, 0.34, z / 1000 + 0.46], yaw: 0 }
+}
+const PICKS: { id: ExplodeTarget; label: string }[] = [
+  { id: 'R1', label: 'Robô 1' }, { id: 'R2', label: 'Robô 2' }, { id: 'R3', label: 'Robô 3' }, { id: 'carro', label: 'ID. Buzz' }, { id: 'central', label: 'Central' },
+]
+
 const VIEWS: View[] = [
   { key: 'frente', label: 'Frente', pos: [0, 0.55, 0.82], yaw: 0 },
   { key: 'r1', label: 'Lado do R1', pos: [-0.98, 0.5, 0.02], yaw: -Math.PI / 2 },
@@ -122,7 +135,7 @@ function cardTexture(t: ExplodeTarget) {
 
 type GazeHit = { kind: 'target'; id: ExplodeTarget } | { kind: 'button'; id: string }
 
-function VrRig({ stereo, active, view, setView, recenterNonce }: { stereo: boolean; active: boolean; view: View; setView: (v: View) => void; recenterNonce: number }) {
+function VrRig({ variant, stereo, active, view, setView, recenterNonce }: { variant: Variant; stereo: boolean; active: boolean; view: View; setView: (v: View) => void; recenterNonce: number }) {
   const { gl, scene, size } = useThree()
   const cam = useRef<PCam>(null)
   const viewGroup = useRef<Group>(null)
@@ -145,6 +158,7 @@ function VrRig({ stereo, active, view, setView, recenterNonce }: { stereo: boole
   // alvos do olhar: volumes invisíveis simples (rápido no celular)
   const proxies = useMemo(() => {
     const out: { mesh: Mesh; hit: GazeHit }[] = []
+    if (variant === 'linha') return out // na linha, olhar para as peças não abre nada
     for (const id of ROBOT_IDS) {
       const [x, z] = robotConfig(id).pos
       out.push({ mesh: makeBox(0.2, 0.44, 0.2, x / 1000, 0.22, z / 1000, 0), hit: { kind: 'target', id } })
@@ -155,17 +169,24 @@ function VrRig({ stereo, active, view, setView, recenterNonce }: { stereo: boole
     if (uno) out.push({ mesh: makeBox(0.12, 0.06, 0.1, uno.pos[0] / 1000, 0.03, uno.pos[1] / 1000, 0), hit: { kind: 'target', id: 'central' } })
     for (const p of out) scene.add(p.mesh)
     return out
-  }, [scene])
+  }, [scene, variant])
   useEffect(() => () => { for (const p of proxies) scene.remove(p.mesh) }, [proxies, scene])
 
   // menu de botões (preso ao ponto de vista, um pouco abaixo da linha dos olhos)
   const paused = useTwin((s) => s.sys === 'PAUSED')
   const exploded = useTwin((s) => s.ui.explode)
-  const buttons = useMemo(() => [
-    ...VIEWS.map((v) => ({ id: `view:${v.key}`, label: v.label })),
-    { id: 'pause', label: paused ? 'Continuar' : 'Pausar' },
-    { id: exploded ? 'close' : 'recenter', label: exploded ? 'Montar' : 'Recentrar' },
-  ], [paused, exploded])
+  const buttons = useMemo(() => {
+    if (variant === 'explodida') {
+      return exploded
+        ? [{ id: 'back', label: 'Voltar à linha' }, { id: 'recenter', label: 'Recentrar' }]
+        : [...PICKS.map((p) => ({ id: `pick:${p.id}`, label: p.label })), { id: 'recenter', label: 'Recentrar' }]
+    }
+    return [
+      ...VIEWS.map((v) => ({ id: `view:${v.key}`, label: v.label })),
+      { id: 'pause', label: paused ? 'Continuar' : 'Pausar' },
+      { id: 'recenter', label: 'Recentrar' },
+    ]
+  }, [variant, paused, exploded])
   const buttonMeshes = useRef<Map<string, Mesh>>(new Map())
   const hotId = useRef<string | null>(null)
 
@@ -175,11 +196,17 @@ function VrRig({ stereo, active, view, setView, recenterNonce }: { stereo: boole
 
   const ray = useMemo(() => new Raycaster(), [])
   const gaze = useRef<{ key: string | null; t: number; fired: boolean }>({ key: null, t: 0, fired: false })
+  const open = (t: ExplodeTarget) => {
+    const s = useTwin.getState()
+    if (s.ui.explode !== t) s.toggleExplode(t)
+    setView(closeView(t))
+  }
   const fire = (h: GazeHit) => {
-    if (h.kind === 'target') { useTwin.getState().toggleExplode(h.id); return }
+    if (h.kind === 'target') { if (!useTwin.getState().ui.explode) open(h.id); return }
+    if (h.id.startsWith('pick:')) { open(h.id.slice(5) as ExplodeTarget); return }
+    if (h.id === 'back') { useTwin.getState().toggleExplode(null); setView(VIEWS[0]); return }
     if (h.id.startsWith('view:')) { const v = VIEWS.find((x) => `view:${x.key}` === h.id); if (v) setView(v); return }
     if (h.id === 'pause') { if (useTwin.getState().sys === 'PAUSED') engine.source.start(); else engine.source.pause(); return }
-    if (h.id === 'close') { useTwin.getState().toggleExplode(null); return }
     if (h.id === 'recenter') recenter()
   }
   const currentHit = useRef<GazeHit | null>(null)
@@ -281,9 +308,9 @@ function VrRig({ stereo, active, view, setView, recenterNonce }: { stereo: boole
             </mesh>
           )
         })}
-        <VrCard />
+        {variant === 'explodida' && <VrCard />}
       </group>
-      <VrTags />
+      {variant === 'explodida' && <VrTags />}
     </>
   )
 }
@@ -345,7 +372,7 @@ function VrTags() {
   return null
 }
 
-function VrScene({ stereo, active, view, setView, recenterNonce }: { stereo: boolean; active: boolean; view: View; setView: (v: View) => void; recenterNonce: number }) {
+function VrScene({ variant, stereo, active, view, setView, recenterNonce }: { variant: Variant; stereo: boolean; active: boolean; view: View; setView: (v: View) => void; recenterNonce: number }) {
   return (
     <Canvas className="vr-canvas" gl={{ stencil: true, antialias: true }} dpr={Math.min(window.devicePixelRatio, 1.6)}>
       <color attach="background" args={['#1b2026']} />
@@ -367,14 +394,14 @@ function VrScene({ stereo, active, view, setView, recenterNonce }: { stereo: boo
         {ROBOT_IDS.map((id) => <Robot key={id} id={id} />)}
       </Suspense>
       <ExplodeDriver />
-      <VrRig stereo={stereo} active={active} view={view} setView={setView} recenterNonce={recenterNonce} />
+      <VrRig variant={variant} stereo={stereo} active={active} view={view} setView={setView} recenterNonce={recenterNonce} />
     </Canvas>
   )
 }
 
 /* ------------------------------------------------------------------ tela inicial */
 
-export function VrApp() {
+export function VrApp({ variant = 'linha' }: { variant?: Variant }) {
   const [mode, setMode] = useState<'start' | 'vr' | 'mono'>('start')
   const [view, setView] = useState<View>(VIEWS[0])
   const [nonce, setNonce] = useState(0)
@@ -384,7 +411,13 @@ export function VrApp() {
   useEffect(() => {
     const s = useTwin.getState()
     s.set({ continuous: true, autoRefill: true, speed: 1 })
-    const t = setTimeout(() => engine.source.start(), 2500)
+    // linha: produção rodando. Vista explodida: linha parada, com o ID. Buzz já montado no assoalho
+    const t = setTimeout(() => {
+      if (variant === 'linha') { engine.source.start(); return }
+      for (const o of world.inSlot('bodyCradle')) world.remove(o.id)
+      if (world.inSlot('chassisBattery').length === 0) world.spawn('battery', 'chassisBattery')
+      if (world.inSlot('chassisBody').length === 0) world.spawn('body', 'chassisBody')
+    }, 2500)
     window.addEventListener('deviceorientation', onOrientation)
     return () => { clearTimeout(t); window.removeEventListener('deviceorientation', onOrientation) }
   }, [])
@@ -423,7 +456,7 @@ export function VrApp() {
 
   return (
     <>
-      <VrScene stereo={mode === 'vr'} active={mode !== 'start'} view={view} setView={setView} recenterNonce={nonce} />
+      <VrScene variant={variant} stereo={mode === 'vr'} active={mode !== 'start'} view={view} setView={setView} recenterNonce={nonce} />
       {mode === 'vr' && <div className="vr-divider" />}
       {mode !== 'start' && (
         <button type="button" className="vr-exit" onClick={(e) => { e.stopPropagation(); setMode('start'); document.exitFullscreen?.().catch(() => {}) }}>
@@ -433,13 +466,14 @@ export function VrApp() {
       {mode === 'start' && (
         <div className="vr-start">
           <div className="vr-start-box">
-            <h1>Bancada ID. Buzz em VR</h1>
-            <p>Gêmeo digital da linha, para óculos VR Box com o celular.</p>
+            <h1>{variant === 'linha' ? 'Bancada ID. Buzz em VR' : 'Vista explodida em VR'}</h1>
+            <p>{variant === 'linha' ? 'Gêmeo digital da linha funcionando, para óculos VR Box com o celular.' : 'Os robôs, o ID. Buzz e a central abertos peça por peça, para óculos VR Box.'}</p>
             <ol>
               <li>Toque em <b>Entrar no VR</b> e coloque o celular deitado no óculos.</li>
               <li>Olhe para a frente e toque na tela uma vez para centralizar.</li>
-              <li>Mire o ponto branco num robô, no ID. Buzz ou no Uno central e espere o anel verde fechar (2 s): abre a vista explodida.</li>
-              <li>Olhe para baixo para o menu: trocar de lugar, pausar, montar.</li>
+              {variant === 'linha'
+                ? <li>Olhe para baixo para o menu: trocar de lugar, pausar e recentrar. Mire o ponto branco num botão e espere o anel verde fechar.</li>
+                : <li>Mire o ponto branco num robô, no ID. Buzz ou no Uno central (ou num botão do menu, olhando para baixo) e espere o anel verde fechar: você vai até a peça e ela se abre. <b>Voltar à linha</b> fica no menu.</li>}
             </ol>
             {warn && <p className="vr-warn">{warn}</p>}
             <button type="button" onClick={() => enter(true)}>Entrar no VR</button>

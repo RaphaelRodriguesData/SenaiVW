@@ -6,7 +6,7 @@ Projeto SENAI Volkswagen / FEI: supervisório (Arduino Uno central) e gêmeo dig
 
 | Pasta | O que tem |
 |---|---|
-| `entregas/` | Arquivos prontos: gêmeo digital offline (abre com duplo clique), versão VR para celular no VR Box, checklist da bancada e folha de ligações |
+| `entregas/` | Arquivos prontos: gêmeo digital offline (abre com duplo clique), VR da linha e VR da vista explodida (celular no VR Box), checklist da bancada e folha de ligações |
 | `firmware/` | Códigos Arduino: central v3, R1, R2, R3 (fim no D2 + Bluetooth), carrinho (Nano + HC-06) e configuração do HC-05 |
 | `ponte/` | Ponte USB → WebSocket em Python (`serial_ws_bridge.py`), backend falso para testes e pacotes para instalar sem internet |
 | `gemeo-digital/` | Código-fonte do gêmeo (Vite + React + TypeScript + three.js) |
@@ -28,8 +28,10 @@ cd gemeo-digital
 npm install
 npm run dev            # versão de desenvolvimento
 npm run build:offline  # arquivo único em dist-offline/
-npm run build:vr       # arquivo único da versão VR em dist-vr/
+npm run build:vr       # VR da linha (dist-vr/) e VR da vista explodida (dist-vr-exp/)
 ```
+
+Site (GitHub Pages): https://raphaelrodriguesdata.github.io/SenaiVW/
 
 ## Protocolo (Uno central → PC, 9600 baud)
 
