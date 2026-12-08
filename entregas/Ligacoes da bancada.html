@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ligações do supervisório</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600&display=swap">
+<style>
+/*
+VOICE  folha técnica de bancada: clara, direta, pronta para imprimir e levar para a mesa
+IDEA   o desenho elétrico que fica colado ao lado da bancada, com a tabela de conferência
+PICTURE corrente de sinais central → R1 → R2 → R3 → central, com pull-downs, GND comum e fontes
+COLOUR fundo branco, tinta grafite, fios nas cores reais do Tinkercad; âmbar só para "conferir"
+TYPE   Barlow (Google Fonts) para títulos e tabela; números tabulares
+LAYOUT título curto, esquema grande, tabela pino a pino, cuidados e passo de conferência
+*/
+:root{color-scheme:light;--bg:#fff;--ink:#1b2026;--muted:#5d6773;--line:#d5dbe1;--soft:#f3f5f7;--warn:#b7791f;--warn-bg:#fff6e5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Barlow',system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-family:'Barlow Semi Condensed','Barlow',sans-serif;font-weight:600;font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.lede{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.fig{position:relative;border:1px solid var(--line);border-radius:10px;background:#fbfcfd;padding:8px}
+.fig svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 2px 0;font-size:14px;color:var(--muted)}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+h2{font-family:'Barlow Semi Condensed','Barlow',sans-serif;font-weight:600;font-size:22px;margin:30px 0 10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+td b{font-weight:600}
+td:nth-child(3){white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;border:1px solid rgba(0,0,0,.15)}
+.chk{color:var(--warn);font-weight:600;white-space:nowrap}
+.ok{color:#2f7d4f;font-weight:600;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card h3{margin:0 0 6px;font-size:17px;font-weight:600}
+.card ul,.card ol{margin:0;padding-left:20px}
+.card li{margin:4px 0}
+.card.warn{background:var(--warn-bg);border-color:#f0d49b}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+@media print{
+  .wrap{padding:8mm}
+  .fig{break-inside:avoid;padding:4px}
+  .fig svg{max-height:150mm;width:auto;margin:0 auto}
+  .lede{margin-bottom:8px;font-size:13px}
+  h1{font-size:26px}
+  .legend{font-size:11px;margin-top:4px}
+  h2.pp{break-before:page;margin-top:0}
+  table{font-size:12.5px}
+  td,th{padding:5px 8px}
+  .card{font-size:13px}
+  h2{break-after:avoid}
+  .cols{break-inside:avoid}
+  @page{size:A4 landscape;margin:8mm}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Ligações do Uno central (supervisório)</h1>
+  <p class="lede">Versão 3, feita a partir dos códigos dos Arduinos, com a emergência única e o Bluetooth. Os sinais andam em corrente: o central inicia o R1, cada robô inicia o seguinte quando termina, e o central escuta o fim de cada um para saber a etapa do ciclo.</p>
+  <div class="fig">
+  <svg viewBox="0 0 1200 760" role="img" aria-labelledby="t d">
+<title id="t">Esquema elétrico da corrente de sinais</title>
+<desc id="d">O botão Iniciar no D2 do Uno central dispara um pulso no D13, que entra no D13 do R1. O D12 do R1 vai ao D13 do R2 e também ao D5 do central. O D12 do R2 vai ao D13 do R3 e também ao D6 do central. O D2 do R3 volta ao D7 do central, que tem um resistor de 10k ao GND. Todos os GND no mesmo barramento.</desc>
+<defs><style>
+.b{fill:#fff;stroke:#1b2026;stroke-width:1.6}
+.bt{font:600 18px 'Barlow',sans-serif;fill:#1b2026}
+.bs{font:400 13px 'Barlow',sans-serif;fill:#5d6773}
+.pin{font:600 14px 'Barlow',sans-serif;fill:#1b2026}
+.w{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:#1b2026}
+.lbl{font:500 12.5px 'Barlow',sans-serif;fill:#3d4650}
+</style></defs>
+<rect class="b" x="40" y="40" width="200" height="74" rx="8"/>
+<text class="bt" x="58" y="70">PC da bancada</text><text class="bs" x="58" y="92">ponte Python (COM9)</text>
+<rect x="420" y="40" width="220" height="600" rx="10" fill="#1e5fa6" stroke="#174b84" stroke-width="1.6"/>
+<text x="530" y="74" text-anchor="middle" style="font:600 19px 'Barlow',sans-serif;fill:#fff">Uno central</text>
+<text x="530" y="94" text-anchor="middle" style="font:400 13px 'Barlow',sans-serif;fill:#cfe0f3">supervisório v3</text>
+<rect x="412" y="70" width="16" height="22" rx="2" fill="#c8ccd0"/>
+<g style="font:600 14px 'Barlow',sans-serif;fill:#fff">
+<text x="436" y="140">USB</text><text x="436" y="265">D2</text><text x="436" y="605">GND</text>
+</g>
+<g text-anchor="end" style="font:600 14px 'Barlow',sans-serif;fill:#fff">
+<text x="624" y="165">D13</text><text x="624" y="245">D5</text><text x="624" y="425">D6</text><text x="624" y="595">D7</text>
+</g>
+<g text-anchor="end" style="font:400 12px 'Barlow',sans-serif;fill:#cfe0f3">
+<text x="624" y="182">início do R1</text><text x="624" y="262">fim do R1</text><text x="624" y="442">fim do R2</text><text x="624" y="612">fim do R3</text>
+</g>
+<path class="w" stroke="#8a929b" d="M240 77 H330 V135 H420"/>
+<text class="lbl" x="250" y="66">USB: dados + alimentação</text>
+<rect class="b" x="40" y="190" width="290" height="130" rx="8" fill="#f6f7f8"/>
+<text class="bt" x="58" y="218">Botoeira</text>
+<text class="bs" x="58" y="250">Iniciar (botão NA)</text>
+<text class="bs" x="58" y="285">1 toque = 1 ciclo</text><text class="bs" x="58" y="303">segurar 3 s cancela</text>
+<circle cx="250" cy="270" r="4" class="dot"/><circle cx="310" cy="270" r="4" class="dot"/>
+<path d="M246 256 L314 256 M280 256 V240 M270 240 H290" stroke="#1b2026" stroke-width="2" fill="none"/>
+<path class="w" stroke="#7b3fb5" d="M420 260 H370 V270 H310"/>
+<path class="w" stroke="#1b2026" d="M250 270 V335 H22 V690"/>
+<rect class="b" x="40" y="350" width="290" height="190" rx="8" fill="#f6f7f8"/>
+<text class="bt" x="58" y="378">Emergência única (NF)</text>
+<circle cx="300" cy="392" r="9" fill="#c8141c"/>
+<text class="bs" x="58" y="402">um botão para a bancada toda</text>
+<text class="bs" x="58" y="424">linha EMG → central D3 e A1 de R1, R2, R3</text>
+<text class="bs" x="58" y="442">botão NF entre a linha e o GND</text>
+<text class="bt" x="58" y="478">Rearme (NA)</text>
+<text class="bs" x="58" y="500">linha REARME → A0 de R1, R2, R3</text>
+<text class="bs" x="58" y="518">botão NA entre a linha e o GND</text>
+<path class="w" stroke="#c8141c" d="M330 420 H420"/>
+<g style="font:600 14px 'Barlow',sans-serif;fill:#fff"><text x="436" y="425">D3</text></g>
+<g style="font:400 12px 'Barlow',sans-serif;fill:#cfe0f3"><text x="436" y="442">emergência</text></g>
+<path class="w" stroke="#1b2026" d="M40 450 H22"/>
+<path class="w" stroke="#1b2026" d="M420 600 H390 V690"/>
+<!-- D13 central -> R1 D13 -->
+<path class="w" stroke="#7b3fb5" d="M640 160 H860"/>
+<text class="lbl" x="660" y="150">pulso de 1 s</text>
+<!-- R1 D12 -> R2 D13 + central D5 -->
+<path class="w" stroke="#2fa84f" d="M860 200 H800 V340 H860"/>
+<path class="w" stroke="#2fa84f" d="M640 240 H800"/><circle cx="800" cy="240" r="5" class="dot"/>
+<!-- R2 D12 -> R3 D13 + central D6 -->
+<path class="w" stroke="#8b5a2b" d="M860 380 H780 V520 H860"/>
+<path class="w" stroke="#8b5a2b" d="M640 420 H780"/><circle cx="780" cy="420" r="5" class="dot"/>
+<!-- R3 D2 -> central D7 -->
+<path class="w" stroke="#1f8fd6" d="M860 560 H740 V590 H640"/>
+<circle cx="700" cy="590" r="5" class="dot"/>
+<path d="M700 590 V626.0 l6 2 l-12 4 l12 4 l-12 4 l12 4 l-12 4 l6 2 V690" stroke="#1b2026" stroke-width="1.8" fill="none"/><text class="lbl" x="688" y="644.0" text-anchor="end">10k</text>
+<rect class="b" x="860" y="90" width="250" height="150" rx="8"/>
+<text class="bt" x="878" y="118">Uno do R1</text><text class="bs" x="878" y="136">teste da bateria · 5 servos</text>
+<text class="pin" x="872" y="165">D13</text><text class="bs" x="906" y="165">entrada · 10k ao GND</text>
+<text class="pin" x="872" y="205">D12</text><text class="bs" x="906" y="205">saída · fim do R1</text>
+<text class="bs" x="872" y="230">A1 linha EMG · A0 REARME</text>
+<text class="pin" x="1098" y="230" text-anchor="end">GND</text>
+<rect class="b" x="860" y="270" width="250" height="150" rx="8"/>
+<text class="bt" x="878" y="298">Uno do R2</text><text class="bs" x="878" y="316">bateria + garra · 6 servos</text>
+<text class="pin" x="872" y="345">D13</text><text class="bs" x="906" y="345">entrada · 10k ao GND</text>
+<text class="pin" x="872" y="385">D12</text><text class="bs" x="906" y="385">saída · fim do R2</text>
+<text class="bs" x="872" y="410">A1 linha EMG · A0 REARME</text>
+<text class="pin" x="1098" y="410" text-anchor="end">GND</text>
+<rect class="b" x="860" y="450" width="250" height="150" rx="8"/>
+<text class="bt" x="878" y="478">Uno do R3</text><text class="bs" x="878" y="496">casamento · eletroímã</text>
+<text class="pin" x="872" y="525">D13</text><text class="bs" x="906" y="525">entrada · 10k ao GND</text>
+<text class="pin" x="872" y="565">D2</text><text class="bs" x="898" y="565">saída · fim do R3 (novo)</text>
+<text class="bs" x="872" y="590">A1 linha EMG · A0 REARME</text>
+<text class="pin" x="1098" y="590" text-anchor="end">GND</text>
+<path class="w" stroke="#1b2026" d="M1110 230 H1150 V690"/><path class="w" stroke="#1b2026" d="M1110 410 H1150"/><path class="w" stroke="#1b2026" d="M1110 590 H1150"/>
+<circle cx="1150" cy="410" r="5" class="dot"/><circle cx="1150" cy="590" r="5" class="dot"/><circle cx="1150" cy="690" r="5" class="dot"/>
+<path stroke="#1b2026" stroke-width="6" stroke-linecap="round" d="M22 690 H1150"/>
+<circle cx="22" cy="690" r="5" class="dot"/><circle cx="390" cy="690" r="5" class="dot"/><circle cx="700" cy="690" r="5" class="dot"/>
+<text class="bt" x="130" y="728">GND comum</text>
+<text class="bs" x="250" y="728">todos os Arduinos, botoeira, resistores de 10k e o (−) das fontes no mesmo barramento</text>
+<rect class="b" x="800" y="612" width="270" height="62" rx="8" fill="#f6f7f8"/>
+<text class="bt" x="816" y="636">Fontes dos servos</text><text class="bs" x="816" y="656">(+) só nos servos · (−) no GND comum</text>
+<path class="w" stroke="#1b2026" d="M935 674 V690"/><circle cx="935" cy="690" r="5" class="dot"/>
+</svg>
+  </div>
+  <div class="legend">
+    <span><i style="background:#7b3fb5"></i>início</span>
+    <span><i style="background:#2fa84f"></i>fim do R1</span>
+    <span><i style="background:#8b5a2b"></i>fim do R2</span>
+    <span><i style="background:#1f8fd6"></i>fim do R3</span>
+    <span><i style="background:#c8141c"></i>emergência</span>
+    <span><i style="background:#1b2026"></i>GND</span>
+    <span>pontos pretos = emenda (o mesmo fio vai a dois lugares)</span>
+  </div>
+
+  <h2 class="pp">Fio a fio</h2>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>De</th><th>Para</th><th>Fio</th><th>Função</th></tr></thead>
+    <tbody><tr><td data-l="Pino"><b>Central USB</b></td><td data-l="Liga em">PC da bancada</td><td data-l="Fio"><span class="sw" style="background:#8a929b"></span>cabo USB</td><td data-l="Função">Alimenta o central e leva os eventos para a ponte Python</td></tr><tr><td data-l="Pino"><b>Central D2</b></td><td data-l="Liga em">Botão Iniciar; o outro terminal no GND</td><td data-l="Fio"><span class="sw" style="background:#7b3fb5"></span>roxo</td><td data-l="Função">1 toque = 1 ciclo; segurar 3 s cancela o ciclo no central</td></tr><tr><td data-l="Pino"><b>Central D13</b></td><td data-l="Liga em">R1, D13</td><td data-l="Fio"><span class="sw" style="background:#7b3fb5"></span>roxo</td><td data-l="Função">Pulso de 1 s que inicia o R1</td></tr><tr><td data-l="Pino"><b>R1 D12</b></td><td data-l="Liga em">R2, D13 <b>e</b> central D5</td><td data-l="Fio"><span class="sw" style="background:#2fa84f"></span>verde</td><td data-l="Função">Fim do R1: o mesmo pulso inicia o R2 e avisa o central</td></tr><tr><td data-l="Pino"><b>R2 D12</b></td><td data-l="Liga em">R3, D13 <b>e</b> central D6</td><td data-l="Fio"><span class="sw" style="background:#8b5a2b"></span>marrom</td><td data-l="Função">Fim do R2: o mesmo pulso inicia o R3 e avisa o central</td></tr><tr><td data-l="Pino"><b>R3 D2</b></td><td data-l="Liga em">Central D7</td><td data-l="Fio"><span class="sw" style="background:#1f8fd6"></span>azul</td><td data-l="Função">Fim do R3 (novo no código): avisa o central que o ciclo acabou</td></tr><tr><td data-l="Pino"><b>Botão de emergência NF</b></td><td data-l="Liga em">Linha EMG ↔ GND</td><td data-l="Fio"><span class="sw" style="background:#c8141c"></span>vermelho</td><td data-l="Função">Linha EMG = central D3 + A1 do R1, R2 e R3. Normal fechado no GND (LOW); apertado ou fio solto = HIGH = emergência em tudo</td></tr><tr><td data-l="Pino"><b>Botão de rearme NA</b></td><td data-l="Liga em">Linha REARME ↔ GND</td><td data-l="Fio"><span class="sw" style="background:#e8822a"></span>laranja</td><td data-l="Função">Linha REARME = A0 do R1, R2 e R3. Depois de soltar a emergência, um toque rearma os três robôs</td></tr><tr><td data-l="Pino"><b>HC-05 (R3)</b></td><td data-l="Liga em">TXD → R3 D3 · RXD ← R3 D4 por divisor 1k/2k</td><td data-l="Fio">—</td><td data-l="Função">Bluetooth que manda o GO ao carrinho no fim do ciclo</td></tr><tr><td data-l="Pino"><b>HC-06 (carrinho)</b></td><td data-l="Liga em">TXD → Nano D10 · RXD sem ligar</td><td data-l="Fio">—</td><td data-l="Função">Bluetooth que recebe o GO</td></tr><tr><td data-l="Pino"><b>D13 de R1, R2 e R3</b></td><td data-l="Liga em">10k ao GND, em cada robô</td><td data-l="Fio"><span class="sw" style="background:#d5dbe1"></span>resistor</td><td data-l="Função">Pull-down: sem ele a entrada fica flutuando e o robô pode partir sozinho</td></tr><tr><td data-l="Pino"><b>Central D7</b></td><td data-l="Liga em">10k ao GND</td><td data-l="Fio"><span class="sw" style="background:#d5dbe1"></span>resistor</td><td data-l="Função">Pull-down da linha de fim do R3</td></tr><tr><td data-l="Pino"><b>GND de tudo</b></td><td data-l="Liga em">Barramento GND comum</td><td data-l="Fio"><span class="sw" style="background:#1b2026"></span>preto</td><td data-l="Função">Referência comum de todos os sinais</td></tr><tr><td data-l="Pino"><b>Central D0, D1, D4</b></td><td data-l="Liga em">nada</td><td data-l="Fio"><span class="sw" style="background:#fff"></span>—</td><td data-l="Função">D0/D1 são da USB; D4 fica livre</td></tr></tbody>
+  </table>
+  </div>
+
+  <h2>Antes de ligar</h2>
+  <div class="cols">
+    <div class="card warn">
+      <h3>Cuidados</h3>
+      <ul>
+        <li><b>Desmonte os fios antigos do Tinkercad</b> (central D5/D6 → R1 D11/D3, D8/D9 → R2, D10/D11 → R3). No R3 o D10 e o D11 são servos: ligar o central ali faz os dois brigarem.</li>
+        <li><b>GND comum é obrigatório:</b> central, 3 robôs, botoeira, resistores e o (−) das fontes no mesmo barramento.</li>
+        <li><b>Nunca</b> ligue o (+) da fonte dos servos no 5V de um Arduino.</li>
+        <li>Monte e confira com tudo desligado; ligue as fontes por último.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Códigos que vão junto</h3>
+      <ul>
+        <li><b>Central v3:</b> pulso de 1 s, um toque por ciclo, lê D5/D6/D7 e a emergência no D3, e manda R1;START… R3;DONE, SYS;STATE e SYS;HB ao gêmeo.</li>
+        <li><b>R3:</b> pulso de fim no D2 e GO pelo Bluetooth (HC-05 em D3/D4).</li>
+        <li><b>R1, R2, R3:</b> emergência agora é NF (HIGH = parar), na linha comum.</li>
+        <li>O pulso de fim só sai em ciclo iniciado pelo D13; RUN pelo app não avisa o próximo.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Teste sem os robôs se moverem</h3>
+      <ol>
+        <li>Grave o central v2 e abra o Monitor Serial (9600): deve aparecer SYS;HB a cada segundo.</li>
+        <li>Aperte Iniciar: aparece R1;START e o LED do D13 pisca 1 s.</li>
+        <li>Encoste um fio do 5V no D5, D6 e D7, um de cada vez: aparecem os DONE e START de cada etapa.</li>
+      </ol>
+    </div>
+  </div>
+  <p class="note">Fonte: códigos VW_Robotic_1, 2, 3 e Arduino_Central (02/12/2026). Pinos já usados nos robôs: servos D5 a D9 (R2 também D10; R3 também D10 e D11), R3 relé D12 e Bluetooth D3/D4, emergência A1 e rearme A0 em todos.</p>
+</div>
+</body>
+</html>

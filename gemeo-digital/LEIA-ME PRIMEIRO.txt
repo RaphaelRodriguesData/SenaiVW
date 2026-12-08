@@ -1,0 +1,23 @@
+GEMEO DIGITAL - BANCADA ID. BUZZ
+================================
+
+PARA ABRIR O GEMEO (nao precisa instalar nada):
+  De duplo clique em "ABRIR AQUI - Gemeo Digital ID Buzz.html"
+  (se abrir em outro programa: botao direito > Abrir com > Chrome ou Edge)
+
+  ATENCAO: o arquivo "index.html" desta pasta e o CODIGO-FONTE.
+  Ele fica em branco se abrir direto. Nao use ele.
+
+PARA LIGAR NA BANCADA REAL:
+  1. Feche a IDE do Arduino.
+  2. Abra o cmd nesta pasta e rode:
+       python tools\serial_ws_bridge.py --list
+     (descobre a porta, ex.: COM9)
+  3. Rode e deixe a janela aberta:
+       python tools\serial_ws_bridge.py --port COM9
+  4. No gemeo, clique em "Bancada real" no topo.
+
+TESTE SEM ARDUINO:
+  python tools\mock_backend.py   (e depois "Bancada real" no gemeo)
+
+Detalhes no README.md.
