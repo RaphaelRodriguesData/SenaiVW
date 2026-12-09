@@ -95,11 +95,10 @@ export const BANCADA = {
   },
 
   teste: {
-    /** Tensão mínima por pilha (V). Abaixo disso o pack é reprovado.
-     *  PROVISÓRIO: o grupo vai mudar este limite no fim do projeto — confirmar o valor final. */
-    limiteV: 1.2,
-    nominalV: [1.38, 1.55] as [number, number],
-    defeitoV: [0.55, 1.12] as [number, number],
+    /** Pilhas de 1,5 V. Se qualquer pilha medir 1,30 V ou menos, o pack é reprovado (valor final do grupo). */
+    limiteV: 1.3,
+    nominalV: [1.42, 1.6] as [number, number],
+    defeitoV: [1.0, 1.3] as [number, number],
     /** Probabilidade de um pack sair com defeito na simulação. */
     taxaDefeito: 0.2,
     duracaoS: 2.6,

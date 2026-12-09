@@ -236,7 +236,7 @@ export function DataPage() {
           {lastTests.length ? (
             <>
               <PackChart data={lastTests} limit={limit} />
-              <p className="chart-note"><i className="dot-bad" aria-hidden /> não conforme (alguma pilha abaixo do limite) · passe o mouse para ver as 6 pilhas</p>
+              <p className="chart-note"><i className="dot-bad" aria-hidden /> não conforme (alguma pilha no limite ou abaixo) · passe o mouse para ver as 6 pilhas</p>
             </>
           ) : (
             <p className="empty">Nenhum pack testado ainda.</p>

@@ -37,8 +37,11 @@ Site (GitHub Pages): https://raphaelrodriguesdata.github.io/SenaiVW/
 
 `R1;START` · `R1;DONE` · `R2;START` · `R2;DONE` · `R3;START` · `R3;DONE` · `SYS;STATE;IDLE|RUNNING|EMERGENCY` · `SYS;HB` · `ALARM;nível;origem;mensagem`. Comando aceito: `CMD;START`.
 
+## Teste das pilhas
+
+Pilhas de 1,5 V. O pack é reprovado se qualquer pilha medir **1,30 V ou menos**.
+
 ## Pendências
 
-- Limite de tensão das pilhas: **1,20 V é provisório** e será redefinido no fim do projeto.
 - Código do Arduino Mega (6 divisores de tensão) ainda não incluído.
 - Confirmar os pinos dos servos do R3 (o código atual liga 7 servos).

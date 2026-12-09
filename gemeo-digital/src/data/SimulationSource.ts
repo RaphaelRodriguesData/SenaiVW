@@ -101,14 +101,14 @@ export class SimulationSource extends CellBase implements DataSource {
         return k >= 1
       },
     }
-    const okCells = obj.cells.every((v) => v >= T.limiteV)
+    const okCells = obj.cells.every((v) => v > T.limiteV) // 1,30 V ou menos reprova
     st().set({ cells: obj.cells.slice(), testState: okCells ? 'OK' : 'NOK' })
     st().addTest(obj.cells, okCells)
     if (!quiet) st().set({ stepVariant: okCells ? 'ok' : 'nok' })
     const worst = Math.min(...obj.cells)
     if (okCells) st().log('DISP', `Pack em conformidade · menor pilha ${worst.toFixed(2)} V`)
     else {
-      const bad = obj.cells.map((v, i) => (v < T.limiteV ? `P${i + 1}=${v.toFixed(2)} V` : null)).filter(Boolean).join(', ')
+      const bad = obj.cells.map((v, i) => (v <= T.limiteV ? `P${i + 1}=${v.toFixed(2)} V` : null)).filter(Boolean).join(', ')
       st().raise('WARNING', 'DISP', `Pack em deformidade (${bad}). Enviado ao descarte.`)
     }
     return okCells

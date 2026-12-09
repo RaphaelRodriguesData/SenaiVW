@@ -208,7 +208,7 @@ export function buildReport(d: ReportData): jsPDF {
       fill(C.mark); doc.circle(M + 1, y0 + h + 8.2, 0.9, 'F')
       doc.text('conforme', M + 3, y0 + h + 9)
       fill(C.bad); doc.circle(M + 19, y0 + h + 8.2, 0.9, 'F')
-      doc.text('não conforme (alguma pilha abaixo do limite)', M + 21, y0 + h + 9)
+      doc.text('não conforme (alguma pilha no limite ou abaixo)', M + 21, y0 + h + 9)
     }
     y = y0 + h + 15
   }
@@ -244,7 +244,7 @@ export function buildReport(d: ReportData): jsPDF {
     columnStyles: { 0: { halign: 'right', cellWidth: 12 }, 2: { halign: 'right' }, 3: { halign: 'right' } },
   })
 
-  section('Testes de pilhas', `${d.tests.length} packs · valores abaixo de ${n2(d.limitV)} V em vermelho`)
+  section('Testes de pilhas', `${d.tests.length} packs · valores até ${n2(d.limitV)} V em vermelho`)
   autoTable(doc, {
     ...base,
     startY: y,
@@ -258,7 +258,7 @@ export function buildReport(d: ReportData): jsPDF {
       const t = d.tests[h.row.index]
       if (h.column.index >= 2 && h.column.index <= 8) {
         const v = h.column.index === 8 ? t.min : t.cells[h.column.index - 2]
-        if (v < d.limitV) { h.cell.styles.textColor = C.bad; h.cell.styles.fontStyle = 'bold' }
+        if (v <= d.limitV) { h.cell.styles.textColor = C.bad; h.cell.styles.fontStyle = 'bold' }
       }
       if (h.column.index === 9 && !t.ok) { h.cell.styles.textColor = C.bad; h.cell.styles.fontStyle = 'bold' }
     },

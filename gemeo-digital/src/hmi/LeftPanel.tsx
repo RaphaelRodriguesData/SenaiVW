@@ -101,7 +101,7 @@ function Device() {
       </h2>
       <div className="cells" style={{ ['--lim' as string]: `${(lim / max) * 100}%` }}>
         {cells.map((v, i) => {
-          const bad = test !== 'TESTING' && test !== 'IDLE' && v < lim
+          const bad = test !== 'TESTING' && test !== 'IDLE' && v <= lim
           return (
             <div key={i} className={`cell ${bad ? 'is-bad' : ''}`}>
               <span className="cell-label">P{i + 1}</span>
@@ -114,7 +114,7 @@ function Device() {
           )
         })}
       </div>
-      <p className="hint">Reprova se qualquer pilha ficar abaixo de {lim.toFixed(2).replace('.', ',')} V (A0–A5).</p>
+      <p className="hint">Pilhas de 1,5 V. Reprova se qualquer pilha medir {lim.toFixed(2).replace('.', ',')} V ou menos (A0–A5).</p>
     </section>
   )
 }

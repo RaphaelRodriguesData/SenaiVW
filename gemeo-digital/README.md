@@ -48,7 +48,7 @@ npm run build      # gera dist/ (abre em qualquer servidor estático)
 ## Calibrar com a bancada real
 
 Tudo que é físico está em **`src/config/bancada.config.ts`**: posição dos robôs e postos (mm),
-sentido de cada servo (`sentido`), limites, alturas de apoio, limite de tensão (1,20 V), velocidades.
+sentido de cada servo (`sentido`), limites, alturas de apoio, limite de tensão (1,30 V), velocidades.
 As poses de pega/entrega são calculadas por cinemática inversa a partir dessas posições,
 então mover um posto no config já ajusta o movimento.
 
@@ -127,7 +127,7 @@ No console do navegador, `twin.useTwin.getState()` mostra o estado completo e
 
 ## Pendências para confirmar com o grupo
 
-- **Limite de tensão por pilha**: hoje 1,20 V (`teste.limiteV`). O grupo vai mudar no fim do projeto — confirmar o valor final.
+- **Limite de tensão por pilha**: pilhas de 1,5 V; reprova com 1,30 V ou menos (`teste.limiteV`).
 - **Veículo saindo andando** depois do casamento: ideia ainda em aberto (`veiculo.saiAndando` liga/desliga).
 - **Posições exatas** de cada posto na placa (hoje iguais à animação) — use o modo Medir para comparar.
 - **Firmware do Uno central** imprimindo `Rn;START`, `Rn;DONE`, `DISP;...` e `SYS;HB` (modo real ainda não testado).
