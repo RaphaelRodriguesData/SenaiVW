@@ -63,6 +63,16 @@ for name, (path, up, scale, faces) in parts.items():
     pscene.add_geometry(mesh, node_name=name, geom_name=name)
     meta.setdefault('parts', {})[name] = dict(size=mesh.extents.round(1).tolist())
     print(name, len(mesh.faces), mesh.extents.round(1))
+# emblema VW em relevo, recortado do próprio CAD do dispositivo (para a tampa do case de pilhas)
+dev = norm(trimesh.load(cad / 'DISPOSITIVO DE MEDI#U00c7#U00c3O.stl', force='mesh'))
+fv = dev.vertices[dev.faces]  # (n, 3, 3)
+inside = (np.abs(fv[:, :, 0]) < 15.5).all(1) & (fv[:, :, 2] > 15.5).all(1) & (fv[:, :, 2] < 47.5).all(1)
+raised = (fv[:, :, 1] > 30.5).any(1)
+logo = dev.submesh([np.where(inside & raised)[0]], append=True)
+lb = logo.bounds
+logo.apply_translation([-(lb[0][0] + lb[1][0]) / 2, -30.0, -(lb[0][2] + lb[1][2]) / 2])
+pscene.add_geometry(logo, node_name='vwlogo', geom_name='vwlogo')
+print('vwlogo', len(logo.faces), logo.extents.round(1))
 pscene.export(out / 'parts.glb')
 (out / 'models.json').write_text(json.dumps(meta, indent=1, ensure_ascii=False))
 

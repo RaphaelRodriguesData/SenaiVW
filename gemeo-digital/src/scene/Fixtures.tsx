@@ -1,4 +1,5 @@
 import { useMemo, useRef, useSyncExternalStore } from 'react'
+import { RoundedBox } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { AlwaysStencilFunc, ExtrudeGeometry, FrontSide, KeepStencilOp, NotEqualStencilFunc, ReplaceStencilOp, Group, MeshStandardMaterial, Shape, Vector3 } from 'three'
 import { BANCADA } from '../config/bancada.config'
@@ -276,6 +277,8 @@ function Part({ id }: { id: string }) {
   // pilhas verdes com pontas metálicas, como as do case real
   const cellMat = useMemo(() => new MeshStandardMaterial({ color: '#6cc04a', roughness: 0.35, metalness: 0.1, transparent: true }), [])
   const capMat = useMemo(() => new MeshStandardMaterial({ color: '#c9ccd1', roughness: 0.25, metalness: 0.85, transparent: true }), [])
+  const lidMat = useMemo(() => new MeshStandardMaterial({ color: '#1c1f24', roughness: 0.55, metalness: 0.1, transparent: true }), [])
+  const logoMat = useMemo(() => new MeshStandardMaterial({ color: '#e9edf1', roughness: 0.3, metalness: 0.35, transparent: true }), [])
   // vidros = parede preta fosca rente às janelas (como no carrinho real)
   const glassMat = useMemo(() => {
     const m = new MeshStandardMaterial({ color: '#0b0c0e', roughness: 0.85, metalness: 0, transparent: true })
@@ -297,6 +300,8 @@ function Part({ id }: { id: string }) {
     matIn.opacity = o.opacity
     cellMat.opacity = o.opacity
     capMat.opacity = o.opacity
+    lidMat.opacity = o.opacity
+    logoMat.opacity = o.opacity
     glassMat.opacity = o.opacity
     wellMat.opacity = o.opacity
     mat.depthWrite = o.opacity > 0.98
@@ -348,6 +353,9 @@ function Part({ id }: { id: string }) {
               ))}
             </group>
           ))}
+          {/* tampa do case com o emblema VW (relevo recortado do CAD do dispositivo) */}
+          <RoundedBox args={[74.7, 2.6, 79.5]} radius={1.2} smoothness={3} position={[0, 23.3, 0]} material={lidMat} castShadow receiveShadow />
+          {g.vwlogo && <mesh geometry={g.vwlogo} material={logoMat} position={[0, 24.5, 0]} scale={[1.7, 0.6, 1.7]} castShadow />}
           {/* bornes das pilhas */}
           {[-1, 1].map((s) =>
             Array.from({ length: 6 }, (_, i) => (
