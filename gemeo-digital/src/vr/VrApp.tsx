@@ -173,7 +173,9 @@ function VrRig({ variant, stereo, active, view, setView, recenterNonce }: { vari
   useEffect(() => () => { for (const p of proxies) scene.remove(p.mesh) }, [proxies, scene])
 
   // menu de botões (preso ao ponto de vista, um pouco abaixo da linha dos olhos)
-  const paused = useTwin((s) => s.sys === 'PAUSED')
+  const sys = useTwin((s) => s.sys)
+  // começar a linha só quando a bancada virtual estiver pronta (IDLE/PAUSED); antes disso fica na fila
+  const pendingStart = useRef(false)
   const exploded = useTwin((s) => s.ui.explode)
   const buttons = useMemo(() => {
     if (variant === 'explodida') {
@@ -181,12 +183,11 @@ function VrRig({ variant, stereo, active, view, setView, recenterNonce }: { vari
         ? [{ id: 'back', label: 'Voltar à linha' }, { id: 'recenter', label: 'Recentrar' }]
         : [...PICKS.map((p) => ({ id: `pick:${p.id}`, label: p.label })), { id: 'recenter', label: 'Recentrar' }]
     }
-    return [
-      ...VIEWS.map((v) => ({ id: `view:${v.key}`, label: v.label })),
-      { id: 'pause', label: paused ? 'Continuar' : 'Pausar' },
-      { id: 'recenter', label: 'Recentrar' },
-    ]
-  }, [variant, paused, exploded])
+    const lineLabel = sys === 'RUNNING' ? 'Pausar' : sys === 'PAUSED' ? 'Continuar' : pendingStart.current ? 'Iniciando…' : 'Começar linha'
+    // "Começar linha" no meio do menu, onde é mais fácil mirar
+    const views = VIEWS.map((v) => ({ id: `view:${v.key}`, label: v.label }))
+    return [views[0], views[1], { id: 'line', label: lineLabel }, views[2], views[3], { id: 'recenter', label: 'Recentrar' }]
+  }, [variant, sys, exploded])
   const buttonMeshes = useRef<Map<string, Mesh>>(new Map())
   const hotId = useRef<string | null>(null)
 
@@ -206,7 +207,15 @@ function VrRig({ variant, stereo, active, view, setView, recenterNonce }: { vari
     if (h.id.startsWith('pick:')) { open(h.id.slice(5) as ExplodeTarget); return }
     if (h.id === 'back') { useTwin.getState().toggleExplode(null); setView(VIEWS[0]); return }
     if (h.id.startsWith('view:')) { const v = VIEWS.find((x) => `view:${x.key}` === h.id); if (v) setView(v); return }
-    if (h.id === 'pause') { if (useTwin.getState().sys === 'PAUSED') engine.source.start(); else engine.source.pause(); return }
+    if (h.id === 'line') {
+      const cur = useTwin.getState().sys
+      if (cur === 'RUNNING') { engine.source.pause(); return }
+      if (cur === 'PAUSED') { engine.source.start(); return }
+      // parada, concluída ou com erro: rearma e começa assim que estiver pronta
+      if (cur === 'COMPLETED' || cur === 'ERROR' || cur === 'EMERGENCY') engine.source.reset()
+      pendingStart.current = true
+      return
+    }
     if (h.id === 'recenter') recenter()
   }
   const currentHit = useRef<GazeHit | null>(null)
@@ -231,6 +240,11 @@ function VrRig({ variant, stereo, active, view, setView, recenterNonce }: { vari
       c.quaternion.setFromEuler(new Euler(drag.pitch, view.yaw + drag.yaw, 0, 'YXZ'))
     }
     c.updateMatrixWorld()
+    if (pendingStart.current) {
+      const cur = useTwin.getState().sys
+      if (cur === 'IDLE' || cur === 'PAUSED') { engine.source.start(); pendingStart.current = false }
+      else if (cur === 'RUNNING') pendingStart.current = false
+    }
     if (viewGroup.current) { viewGroup.current.position.set(...view.pos); viewGroup.current.rotation.set(0, view.yaw, 0) }
 
     // mira
@@ -413,7 +427,7 @@ export function VrApp({ variant = 'linha' }: { variant?: Variant }) {
     s.set({ continuous: true, autoRefill: true, speed: 1 })
     // linha: produção rodando. Vista explodida: linha parada, com o ID. Buzz já montado no assoalho
     const t = setTimeout(() => {
-      if (variant === 'linha') { engine.source.start(); return }
+      if (variant === 'linha') return // a linha começa pelo botão "Começar linha" do menu
       for (const o of world.inSlot('bodyCradle')) world.remove(o.id)
       if (world.inSlot('chassisBattery').length === 0) world.spawn('battery', 'chassisBattery')
       if (world.inSlot('chassisBody').length === 0) world.spawn('body', 'chassisBody')
@@ -472,7 +486,7 @@ export function VrApp({ variant = 'linha' }: { variant?: Variant }) {
               <li>Toque em <b>Entrar no VR</b> e coloque o celular deitado no óculos.</li>
               <li>Olhe para a frente e toque na tela uma vez para centralizar.</li>
               {variant === 'linha'
-                ? <li>Olhe para baixo para o menu: trocar de lugar, pausar e recentrar. Mire o ponto branco num botão e espere o anel verde fechar.</li>
+                ? <li>Olhe para baixo para o menu e mire o ponto branco em <b>Começar linha</b> até o anel verde fechar. No mesmo menu: trocar de lugar, pausar e recentrar.</li>
                 : <li>Mire o ponto branco num robô, no ID. Buzz ou no Uno central (ou num botão do menu, olhando para baixo) e espere o anel verde fechar: você vai até a peça e ela se abre. <b>Voltar à linha</b> fica no menu.</li>}
             </ol>
             {warn && <p className="vr-warn">{warn}</p>}
