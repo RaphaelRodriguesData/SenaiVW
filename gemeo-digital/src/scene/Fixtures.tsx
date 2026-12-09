@@ -273,7 +273,9 @@ function Part({ id }: { id: string }) {
     return m
   }, [kind, g.body, stencilRef])
   const matIn = useMemo(() => (kind === 'body' ? makeBodyMaterial(g.body.boundingBox?.max.y ?? 111) : mat), [kind, g.body, mat])
-  const cellMat = useMemo(() => new MeshStandardMaterial({ color: '#0d0d0e', roughness: 0.3, metalness: 0.4, transparent: true }), [])
+  // pilhas verdes com pontas metálicas, como as do case real
+  const cellMat = useMemo(() => new MeshStandardMaterial({ color: '#6cc04a', roughness: 0.35, metalness: 0.1, transparent: true }), [])
+  const capMat = useMemo(() => new MeshStandardMaterial({ color: '#c9ccd1', roughness: 0.25, metalness: 0.85, transparent: true }), [])
   // vidros = parede preta fosca rente às janelas (como no carrinho real)
   const glassMat = useMemo(() => {
     const m = new MeshStandardMaterial({ color: '#0b0c0e', roughness: 0.85, metalness: 0, transparent: true })
@@ -294,6 +296,7 @@ function Part({ id }: { id: string }) {
     mat.opacity = o.opacity
     matIn.opacity = o.opacity
     cellMat.opacity = o.opacity
+    capMat.opacity = o.opacity
     glassMat.opacity = o.opacity
     wellMat.opacity = o.opacity
     mat.depthWrite = o.opacity > 0.98
@@ -334,14 +337,21 @@ function Part({ id }: { id: string }) {
           <mesh geometry={g.battery} material={mat} castShadow receiveShadow />
           {/* 6 pilhas deitadas dentro do case */}
           {Array.from({ length: 6 }, (_, i) => (
-            <mesh key={i} position={[-28 + i * 11.2, 9.6, 0]} rotation={[Math.PI / 2, 0, 0]} material={cellMat} castShadow>
-              <cylinderGeometry args={[5.2, 5.2, 62, 20]} />
-            </mesh>
+            <group key={i} position={[-28 + i * 11.2, 9.6, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <mesh material={cellMat} castShadow>
+                <cylinderGeometry args={[5.2, 5.2, 58, 20]} />
+              </mesh>
+              {[-1, 1].map((s) => (
+                <mesh key={s} position={[0, s * 30, 0]} material={capMat}>
+                  <cylinderGeometry args={[s > 0 ? 2.2 : 5.0, 5.0, 2, 16]} />
+                </mesh>
+              ))}
+            </group>
           ))}
           {/* bornes das pilhas */}
           {[-1, 1].map((s) =>
             Array.from({ length: 6 }, (_, i) => (
-              <mesh key={`${s}${i}`} position={[-28 + i * 11.2, 22.4, s * 33]} material={cellMat}>
+              <mesh key={`${s}${i}`} position={[-28 + i * 11.2, 22.4, s * 33]} material={capMat}>
                 <cylinderGeometry args={[2.2, 2.2, 1, 12]} />
               </mesh>
             )),
