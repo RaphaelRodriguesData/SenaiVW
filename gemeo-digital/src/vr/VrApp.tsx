@@ -52,7 +52,7 @@ export type Variant = 'linha' | 'explodida'
 /** Ponto de vista de perto para cada peça na página da vista explodida. */
 function closeView(t: ExplodeTarget): View {
   if (t === 'carro') { const [x, z] = BANCADA.postos.chassi.pos; return { key: 'carro', label: 'ID. Buzz', pos: [x / 1000, 0.3, z / 1000 + 0.42], yaw: 0 } }
-  if (t === 'central') return { key: 'central', label: 'Central', pos: [-0.3, 0.42, 0.25], yaw: 0 }
+  if (t === 'central') return { key: 'central', label: 'Central', pos: [0.3, 0.42, 0.25], yaw: 0 }
   const [x, z] = robotConfig(t).pos
   return { key: t, label: t, pos: [x / 1000 + 0.03, 0.34, z / 1000 + 0.46], yaw: 0 }
 }
@@ -62,8 +62,8 @@ const PICKS: { id: ExplodeTarget; label: string }[] = [
 
 const VIEWS: View[] = [
   { key: 'frente', label: 'Frente', pos: [0, 0.55, 0.82], yaw: 0 },
-  { key: 'r1', label: 'Lado do R1', pos: [-0.98, 0.5, 0.02], yaw: -Math.PI / 2 },
-  { key: 'r3', label: 'Lado do R3', pos: [0.98, 0.5, 0.02], yaw: Math.PI / 2 },
+  { key: 'r1', label: 'Lado do R1', pos: [0.98, 0.5, 0.02], yaw: Math.PI / 2 },
+  { key: 'r3', label: 'Lado do R3', pos: [-0.98, 0.5, 0.02], yaw: -Math.PI / 2 },
   { key: 'cima', label: 'De cima', pos: [0, 1.2, 0.3], yaw: 0 },
 ]
 

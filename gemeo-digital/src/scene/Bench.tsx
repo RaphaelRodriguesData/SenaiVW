@@ -344,7 +344,7 @@ export function Bench() {
       {/* etiquetas da vista explodida do painel / central */}
       <group ref={anchor('central:botoeira', { target: 'central', title: 'Botoeira industrial', sub: 'emergência NF · start/rearme · auto/manual' })} position={[mm(BANCADA.cenario.botoeira[0]), 0.09, mm(BANCADA.cenario.botoeira[1])]} />
       <group ref={anchor('central:fonte', { target: 'central', title: 'Fonte chaveada', sub: '5 V / 12 V dos servos' })} position={[mm(BANCADA.cenario.fonte[0]), 0.07, mm(BANCADA.cenario.fonte[1])]} />
-      <group ref={anchor('central:canaleta', { target: 'central', title: 'Canaleta + bornes DIN', sub: 'fiação da bancada' })} position={[-0.3, 0.05, mm(BANCADA.cenario.canaletaZ)]} />
+      <group ref={anchor('central:canaleta', { target: 'central', title: 'Canaleta + bornes DIN', sub: 'fiação da bancada' })} position={[0.3, 0.05, mm(BANCADA.cenario.canaletaZ)]} />
       {ard.map((a) => (
         <Arduino key={a.nome} x={a.pos[0]} z={a.pos[1]} rot={a.placa === 'mega' ? Math.PI / 2 : 0} link={a.link} mega={a.placa === 'mega'} />
       ))}

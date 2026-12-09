@@ -36,7 +36,7 @@ function explodeView(t: ExplodeTarget): { pos: [number, number, number]; target:
     const [x, z] = BANCADA.postos.chassi.pos.map((n) => n / 1000)
     return { pos: [x - 0.04, 0.34, z + 0.62], target: [x, 0.08, z] }
   }
-  if (t === 'central') return { pos: [-0.44, 1.05, 0.62], target: [-0.46, 0.02, 0.0] }
+  if (t === 'central') return { pos: [0.44, 1.05, 0.62], target: [0.46, 0.02, 0.0] }
   const [x, z] = robotConfig(t).pos.map((n) => n / 1000)
   return { pos: [x + 0.1, 0.42, z + 0.86], target: [x, 0.16, z] }
 }
