@@ -86,7 +86,8 @@ export const BANCADA = {
   carroceriaYawOffset: 0,
 
   /** Depois do casamento o ID. Buzz sai andando (Arduino Nano no assoalho). Ideia ainda em aberto. */
-  veiculo: { saiAndando: true, distancia: 620, duracaoS: 3.2 },
+  // igual ao carrinho real: anda 4 s em linha reta quando recebe o GO do R3
+  veiculo: { saiAndando: true, distancia: 620, duracaoS: 4 },
 
   /** Modo real (bancada física). */
   real: {

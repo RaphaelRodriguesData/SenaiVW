@@ -1,79 +1,55 @@
 /*
-  SENAI VOLKSWAGEN - CARRINHO ID. BUZZ (Nano no assoalho)
-  Recebe "GO" pelo Bluetooth (HC-06, so recebe) vindo do R3 (HC-05)
-  e faz a manobra: anda, curva e para. Depois espera o proximo GO.
-  NAO anda mais sozinho ao ligar.
+  SENAI VOLKSWAGEN - CARRINHO ID.BUZZ
+  Arduino Nano + L298N (2 motores CC) + HC-06 (Bluetooth, so recebe)
 
-  LIGACOES DO HC-06
-    VCC -> 5V    GND -> GND
-    TXD -> D10   (RX do Arduino; 3,3 V e lido normalmente)
-    RXD -> nada  (o carrinho so recebe)
+  Espera o "GO" que o R3 manda pelo Bluetooth (HC-05) no fim do casamento.
+  Recebeu: anda 4 s em linha reta com os dois motores e para.
+  Depois volta a esperar o proximo GO. Nao anda sozinho ao ligar.
 
-  Teste sem Bluetooth: Monitor Serial (9600), digite GO e Enter.
-  Servo usa o Timer1: D9 e D10 perdem o PWM, por isso os ENA/ENB
-  continuam em D5/D6 e o D10 so recebe dados.
+  LIGACOES
+    L298N: ENA=D5, IN1=D12, IN2=D3, ENB=D6, IN3=D4, IN4=D8 (mesmos pinos de antes)
+    HC-06: TXD -> D10 do Nano, VCC -> 5V, GND -> GND, RXD sem ligar
+
+  LED da placa: pisca devagar = esperando GO; aceso = andando.
+  Teste sem Bluetooth: Monitor Serial (9600), digite GO e Enter (carrinho suspenso!).
 */
-#include <Servo.h>
 #include <SoftwareSerial.h>
 
-Servo direcao;
+const byte ENA = 5, IN1 = 12, IN2 = 3;
+const byte ENB = 6, IN3 = 4,  IN4 = 8;
+
 SoftwareSerial bluetooth(10, 11);  // RX = D10 (TXD do HC-06), TX = D11 (sem uso)
 
-// PINOS DA PONTE H L298N
-const int ENA = 5;
-const int IN1 = 2;
-const int IN2 = 3;
+const unsigned long TEMPO_ANDAR  = 4000;  // tempo andando (ms)
+const unsigned long PAUSA_DEPOIS = 1000;  // ignora GOs repetidos logo apos parar (o R3 manda 3x)
 
-const int ENB = 6;
-const int IN3 = 4;
-const int IN4 = 7;
-
-// SERVO MOTOR
-const int PINO_SERVO = 9;
-const int LED = 13;  // aceso = esperando GO, piscando = andando
-
-// CONFIGURACOES
-const int VELOCIDADE = 200;
-const int POSICAO_INICIAL = 90;
-const int POSICAO_CURVA = 120;
-
-// TEMPOS EM MILISSEGUNDOS
-const unsigned long INICIO_CURVA = 1000;
-const unsigned long FIM_CURVA = 1500;
-const unsigned long TEMPO_TOTAL = 2500;
-const unsigned long PAUSA_DEPOIS = 1000;  // ignora GOs repetidos logo apos parar
-
+bool andando = false;
 unsigned long inicio = 0;
 unsigned long parouEm = 0;
-bool andando = false;
 
 char linha[8];
 byte tam = 0;
 
-void andarFrente() {
-  digitalWrite(IN1, HIGH);
-  digitalWrite(IN2, LOW);
-
-  digitalWrite(IN3, HIGH);
-  digitalWrite(IN4, LOW);
-
-  analogWrite(ENA, VELOCIDADE);
-  analogWrite(ENB, VELOCIDADE);
-}
-
-void pararMotores() {
-  analogWrite(ENA, 0);
-  analogWrite(ENB, 0);
-
+void parar() {
+  digitalWrite(ENA, LOW);
+  digitalWrite(ENB, LOW);
   digitalWrite(IN1, LOW);
   digitalWrite(IN2, LOW);
   digitalWrite(IN3, LOW);
   digitalWrite(IN4, LOW);
 }
 
-void comecarManobra() {
+void andarFrente() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+  digitalWrite(ENA, HIGH);   // velocidade maxima
+  digitalWrite(ENB, HIGH);
+}
+
+void comecar() {
   if (andando || millis() - parouEm < PAUSA_DEPOIS) return;  // GO repetido
-  direcao.write(POSICAO_INICIAL);
   andarFrente();
   inicio = millis();
   andando = true;
@@ -86,7 +62,7 @@ void lerComando(Stream &porta) {
     char c = (char)porta.read();
     if (c == '\n' || c == '\r') {
       linha[tam] = '\0';
-      if (tam > 0 && strcmp(linha, "GO") == 0) comecarManobra();
+      if (tam > 0 && strcmp(linha, "GO") == 0) comecar();
       tam = 0;
     } else if (tam < sizeof(linha) - 1) {
       linha[tam++] = c;
@@ -99,17 +75,12 @@ void lerComando(Stream &porta) {
 void setup() {
   pinMode(ENA, OUTPUT);
   pinMode(ENB, OUTPUT);
-
   pinMode(IN1, OUTPUT);
   pinMode(IN2, OUTPUT);
   pinMode(IN3, OUTPUT);
   pinMode(IN4, OUTPUT);
-  pinMode(LED, OUTPUT);
-
-  pararMotores();
-
-  direcao.attach(PINO_SERVO);
-  direcao.write(POSICAO_INICIAL);
+  pinMode(LED_BUILTIN, OUTPUT);
+  parar();
 
   Serial.begin(9600);
   bluetooth.begin(9600);  // HC-06 vem de fabrica em 9600
@@ -121,30 +92,15 @@ void loop() {
   lerComando(Serial);
 
   if (!andando) {
-    digitalWrite(LED, HIGH);
+    digitalWrite(LED_BUILTIN, (millis() / 500) % 2);  // pisca: esperando
     return;
   }
 
-  unsigned long tempo = millis() - inicio;
-  digitalWrite(LED, (tempo / 150) % 2);
-
-  if (tempo < INICIO_CURVA) {
-    direcao.write(POSICAO_INICIAL);
-  }
-
-  else if (tempo < FIM_CURVA) {
-    direcao.write(POSICAO_CURVA);
-  }
-
-  else if (tempo < TEMPO_TOTAL) {
-    direcao.write(POSICAO_INICIAL);
-  }
-
-  else {
-    pararMotores();
-    direcao.write(POSICAO_INICIAL);
+  digitalWrite(LED_BUILTIN, HIGH);
+  if (millis() - inicio >= TEMPO_ANDAR) {
+    parar();
     andando = false;
     parouEm = millis();
-    Serial.println(F("Manobra concluida: esperando GO"));
+    Serial.println(F("Parou: esperando GO"));
   }
 }
