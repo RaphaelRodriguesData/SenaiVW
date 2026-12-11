@@ -19,7 +19,11 @@ echo Portas encontradas:
 %PY% ponte\serial_ws_bridge.py --list
 echo.
 set /p PORTA=Digite a porta do Uno CENTRAL (ex: COM9) e aperte Enter: 
+set MEGA=
+set /p MEGA=Porta do MEGA das pilhas (ex: COM10). Se ele nao estiver no PC, so aperte Enter: 
+set EXTRA=
+if not "%MEGA%"=="" set EXTRA=--mega %MEGA%
 echo.
 echo Deixe esta janela ABERTA enquanto usa o gemeo. Para parar: Ctrl+C.
-%PY% ponte\serial_ws_bridge.py --port %PORTA% --log eventos.db
+%PY% ponte\serial_ws_bridge.py --port %PORTA% %EXTRA% --log eventos.db
 pause

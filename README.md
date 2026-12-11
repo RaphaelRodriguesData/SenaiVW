@@ -7,7 +7,7 @@ Projeto SENAI Volkswagen / FEI: supervisório (Arduino Uno central) e gêmeo dig
 | Pasta | O que tem |
 |---|---|
 | `entregas/` | Arquivos prontos: gêmeo digital offline (abre com duplo clique), VR da linha e VR da vista explodida (celular no VR Box), checklist da bancada e folha de ligações |
-| `firmware/` | Códigos Arduino: central v3, R1, R2, R3 (fim no D2 + Bluetooth), carrinho (Nano + HC-06) e configuração do HC-05 |
+| `firmware/` | Códigos Arduino: central v3, R1, R2, R3 (fim no D2 + Bluetooth), carrinho (Nano + HC-06), configuração do HC-05 e Mega das pilhas (reprova ≤ 1,30 V) |
 | `ponte/` | Ponte USB → WebSocket em Python (`serial_ws_bridge.py`), backend falso para testes e pacotes para instalar sem internet |
 | `gemeo-digital/` | Código-fonte do gêmeo (Vite + React + TypeScript + three.js) |
 | `*.bat` | Atalhos para Windows: instalar pacotes, iniciar a ponte, testar sem Arduino |
