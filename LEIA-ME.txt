@@ -1,0 +1,28 @@
+BANCADA ROBOTIZADA ID. BUZZ - SUPERVISÓRIO E GÊMEO DIGITAL
+SENAI Volkswagen / FEI
+
+Escopo do grupo: supervisório (Arduino Uno central + ponte USB) e gêmeo digital 3D.
+
+O QUE ABRIR (não precisa instalar nada para ver o gêmeo)
+  2 - Gemeo Digital ID Buzz.html
+      Gêmeo digital 3D. Abre direto no Chrome/Edge, sem internet.
+      Botão "Iniciar" roda a simulação da linha (R1 mede as pilhas, R2 leva o case,
+      R3 casa a carroceria, o carrinho sai andando). Pack com pilha de 1,30 V ou
+      menos vai para o descarte. Clique numa peça para a vista explodida.
+      "Bancada real" conecta na bancada física pela ponte USB.
+  3 - Ligacoes da bancada.pdf
+      Esquema de ligação dos Arduinos (central, R1, R2, R3, emergência, Bluetooth).
+  1 - CHECKLIST (abra primeiro).html
+      Passo a passo para montar tudo num PC do zero e testar a bancada.
+  4 e 5 - versões para óculos VR Box (abrir no celular).
+
+PASTAS
+  arduino/   Códigos: Uno central (supervisório), R1, R2, R3, carrinho (Nano + HC-06),
+             configuração do HC-05 e Mega das pilhas (reprova pilha com 1,30 V ou menos).
+  ponte/     Programa Python que liga a USB do central (e do Mega) ao gêmeo por WebSocket.
+  extras/    Código-fonte do gêmeo digital (Vite + React + TypeScript + three.js).
+  .bat       Instalar pacotes, iniciar a ponte, testar sem Arduino.
+
+ONLINE
+  Repositório: https://github.com/RaphaelRodriguesData/SenaiVW
+  Página:      https://raphaelrodriguesdata.github.io/SenaiVW/
