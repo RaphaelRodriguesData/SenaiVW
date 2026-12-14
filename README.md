@@ -1,6 +1,6 @@
 # SenaiVW · Supervisório e gêmeo digital da bancada ID. Buzz
 
-Projeto SENAI Volkswagen / FEI: supervisório (Arduino Uno central) e gêmeo digital 3D da bancada robotizada de montagem do VW ID. Buzz (3 braços robóticos: teste da bateria, instalação e casamento da carroceria).
+Projeto Volkswagen (SENAI Volkswagen): supervisório (Arduino Uno central) e gêmeo digital 3D da bancada robotizada de montagem do VW ID. Buzz (3 braços robóticos: teste da bateria, instalação e casamento da carroceria).
 
 ## Pastas
 

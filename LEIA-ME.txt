@@ -1,5 +1,5 @@
 BANCADA ROBOTIZADA ID. BUZZ - SUPERVISÓRIO E GÊMEO DIGITAL
-SENAI Volkswagen / FEI
+Volkswagen (SENAI Volkswagen)
 
 Escopo do grupo: supervisório (Arduino Uno central + ponte USB) e gêmeo digital 3D.
 
